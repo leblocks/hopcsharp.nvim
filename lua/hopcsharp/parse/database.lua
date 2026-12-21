@@ -42,7 +42,6 @@ M.__init_database_async = function(incremental_parsing)
         end
     end
 
-    local start = os.time()
     local on_stdout = function(_, data)
         for _, entry in ipairs(data) do
             if utils.__contains(line_separators, entry) then
@@ -56,8 +55,6 @@ M.__init_database_async = function(incremental_parsing)
     local on_exit = function(_)
         flush_line_buffer()
         vim.g.hopcsharp_processing = false
-        local elapsed = os.difftime(os.time(), start)
-        utils.__log('finished processing files ' .. elapsed .. 's elapsed')
     end
 
     -- spawn actual parsing in a separate instance of neovim
@@ -77,6 +74,8 @@ M.__init_database_sync = function(incremental_parsing)
         return
     end
 
+    local start = os.time()
+    -- TODO move to config
     local DROP_BY_PATH_GROUP_SIZE = 100
     vim.g._ts_force_sync_parsing = true
 
@@ -124,6 +123,9 @@ M.__init_database_sync = function(incremental_parsing)
             -- store new entry in parsing history
             local current_commit = parse_utils.__get_commit_hash()
             history.__add_parse_history_entry(current_commit)
+
+            local elapsed = os.difftime(os.time(), start)
+            utils.__log('finished processing files ' .. elapsed .. 's elapsed')
         end
     end
 end

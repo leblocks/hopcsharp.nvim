@@ -1,6 +1,6 @@
 local config = require('hopcsharp.config')
 
-describe('config', function()
+describe('hopcsharp.config', function()
     it('__get_value empty', function()
         local result = config.__get_value({}, { 'a', 'b', 'c' })
         assert(result == nil)
