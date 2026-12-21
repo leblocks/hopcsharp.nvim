@@ -1,8 +1,12 @@
 -- parse repo and populate database
---
+
 local utils = require('hopcsharp.utils')
+local debug = require('hopcsharp.debug')
+local parse = require('hopcsharp.parse')
+local parse_utils = require('hopcsharp.parse.utils')
 local config = require('hopcsharp.config')
 local database = require('hopcsharp.database')
+local history = require('hopcsharp.parse.history')
 local BufferedWriter = require('hopcsharp.database.buffer')
 
 local M = {}
@@ -84,7 +88,7 @@ M.__init_database_sync = function(incremental_parsing)
     local last_commit = history.__get_last_parsed_commit()
 
     if incremental_parsing and last_commit ~= '' then
-        local changed_files = M.__get_changed_source_files()
+        local changed_files = parse.__get_changed_source_files()
         local grouped = utils.__group(changed_files, DROP_BY_PATH_GROUP_SIZE)
 
         for _, paths in ipairs(grouped) do
@@ -94,10 +98,10 @@ M.__init_database_sync = function(incremental_parsing)
 
         -- 'd' filter out files that were deleted
         -- so we won't try to reparse those
-        files = M.__get_changed_source_files('d')
+        files = parse.__get_changed_source_files('d')
         debug.__log_debug('incremental parsing found ' .. #files .. ' files to process')
     else
-        files = M.__get_source_files()
+        files = parse.__get_source_files()
         debug.__log_debug('full parsing found ' .. #files .. ' files to process')
         -- drop existing schema
         database.__drop_db()
@@ -105,7 +109,7 @@ M.__init_database_sync = function(incremental_parsing)
 
     local counter = 0
     for _, file in ipairs(files) do
-        M.__parse_file(file, writer)
+        parse.__parse_file(file, writer)
         counter = counter + 1
 
         if counter % 100 == 0 then
@@ -117,7 +121,7 @@ M.__init_database_sync = function(incremental_parsing)
             utils.__log('creating indexes')
             database.__create_indexes()
             -- store new entry in parsing history
-            local current_commit = utils.__get_commit_hash()
+            local current_commit = parse_utils.__get_commit_hash()
             history.__add_parse_history_entry(current_commit)
         end
     end
