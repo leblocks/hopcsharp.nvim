@@ -113,12 +113,13 @@ M.__init_database_sync = function(incremental_parsing)
         counter = counter + 1
 
         if counter % 100 == 0 then
-            utils.__log(string.format('processed %s/%s of files', counter, #files), '')
+            utils.__log(string.format('processed %s/%s of files', counter, #files))
         end
 
         if counter == #files then
             writer:flush()
             utils.__log('creating indexes')
+            utils.__log(string.format('found %d definitions/references', writer.total_written))
             database.__create_indexes()
             -- store new entry in parsing history
             local current_commit = parse_utils.__get_commit_hash()

@@ -10,6 +10,7 @@ function BufferedWriter:new(db, buffer_size)
         buffer = {},
         current_size = 0,
         buffer_size = buffer_size or 100,
+        total_written = 0,
     }
 
     setmetatable(obj, self)
@@ -21,6 +22,7 @@ end
 function BufferedWriter:write_buffer_to_db()
     for table_name, entries in pairs(self.buffer) do
         self.db:insert(table_name, entries)
+        self.total_written = self.total_written + #entries
     end
 
     self.buffer = {}
