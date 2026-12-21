@@ -82,13 +82,39 @@ end
 M.__escape_ansi = function(string)
     local result, _ = string
         :gsub('%^%[%[%?%d+%a', '') -- ^[[?131232h
-        :gsub('%^%[%[%d+%a', '') -- ^[[123131H
-        :gsub('%^%[%[%a', '') -- ^[[D
-        :gsub('\27%[%?%d+%a', '') -- \27[?131232h
-        :gsub('\27%[%d+%a', '') -- \27[123131H
-        :gsub('\27%[%a', '') -- \27[D
+        :gsub('%^%[%[%d+%a', '')   -- ^[[123131H
+        :gsub('%^%[%[%a', '')      -- ^[[D
+        :gsub('\27%[%?%d+%a', '')  -- \27[?131232h
+        :gsub('\27%[%d+%a', '')    -- \27[123131H
+        :gsub('\27%[%a', '')       -- \27[D
 
     return result
+end
+
+M.__group = function(entries, length)
+    if entries == nil or #entries == 0 then
+        return {}
+    end
+
+    -- default to one batch
+    if length <= 0 or length >= #entries then
+        return { entries }
+    end
+
+    -- do actual batching
+    local batches = {}
+    local j = 1
+
+    while j <= #entries do
+        local batch = {}
+        for _ = 1, length do
+            table.insert(batch, entries[j])
+            j = j + 1
+        end
+        table.insert(batches, batch)
+    end
+
+    return batches
 end
 
 return M

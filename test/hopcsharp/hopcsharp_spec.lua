@@ -8,7 +8,7 @@ local wait_for_parsing = function()
 end
 
 local init_database = function()
-    require('hopcsharp').__init_database()
+    require('hopcsharp.parse').__init_database()
     wait_for_parsing()
 end
 
@@ -29,12 +29,12 @@ describe('hopcsharp', function()
     end)
 
     it('__init_database - incremental_parsing true can be called', function()
-        require('hopcsharp').__init_database(true)
+        require('hopcsharp.parse').__init_database(true)
         wait_for_parsing()
     end)
 
     it('__init_database - incremental_parsing false can be called', function()
-        require('hopcsharp').__init_database(false)
+        require('hopcsharp.parse').__init_database(false)
         wait_for_parsing()
     end)
 
