@@ -228,4 +228,19 @@ describe('hopcsharp.utils', function()
         assert(#groups[5] == 1)
         assert(groups[5][1] == 5)
     end)
+
+    it('__scheduled_iteration_with_wait - happy', function()
+        local entries = { 1, 2, 3, 4, 5 }
+        local counter_for_assertion = 1
+        utils.__scheduled_iteration_with_wait(entries, function(counter, item, items)
+            assert(entries[counter] == item)
+
+            for i = 1, #entries do
+                assert(entries[i] == items[i])
+            end
+
+            assert(counter == counter_for_assertion)
+            counter_for_assertion = counter_for_assertion + 1
+        end, 100000)
+    end)
 end)
