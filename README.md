@@ -7,7 +7,7 @@ Cached treesitter navigation on a big projects, an attempt to make navigation in
 _hopcsharp_ is a lightweight code navigation tool inspired by [ctags](https://github.com/universal-ctags/ctags), built
 for large C# projects. It uses [tree-sitter](https://tree-sitter.github.io/tree-sitter/) to quickly parse code and
 store marks in a SQLite database for fast access, after that you can navigate freely in
-code base using built in methods or writing queries on your own against sqlite database. Important to understand that this is 
+code base using built in methods or writing queries on your own against sqlite database. Important to understand that this is
 not an _LSP server_ this tool is intended for code navigation and read. It won't be as precise as full blown _LSP server_ but
 it won't require you to compile code as well :) so basically any c# codebase can be opened and parsed with this plugin.
 
@@ -52,6 +52,9 @@ require('hopcsharp').setup({
     database = {
         folder_path = vim.fn.stdpath('state'),
         buffer_size = 10000,
+        parse_timeout_ms = 600000,
+        drop_by_path_group_size = 100,
+        drop_by_path_timeout_ms = 10000,
     },
 })
 ```
@@ -97,20 +100,30 @@ defaults. See `:h hopcsharp.setup` for more details.
 | `hop.filter_entry_under_cursor` | boolean | `true` | Exclude an entry at the current cursor position from results |
 | `database.folder_path` | string | `vim.fn.stdpath('state')` | Directory path where the SQLite database file is stored |
 | `database.buffer_size` | number | `10000` | Number of entries to buffer before flushing to the database during init |
+| `database.parse_timeout_ms` | number | `600000` | Timeout in milliseconds for parsing files during `init_database` |
+| `database.drop_by_path_group_size` | number | `100` | Number of changed file paths dropped per batch during incremental parsing |
+| `database.drop_by_path_timeout_ms` | number | `10000` | Timeout in milliseconds for dropping changed entries by path during incremental parsing |
 
 ### init_database
 
 ```lua
 require('hopcsharp').init_database(incremental_parsing)
 ```
-This function launches the database initialization process in a separate headless Neovim instance to avoid blocking the
-current session.
+
+Initializes or updates the SQLite database in the current Neovim instance. While running, it sets
+`vim.g.hopcsharp_processing` to `true` (blocking other `hopcsharp` calls) and processes files in scheduled batches
+using `vim.wait` with the configured timeouts (`database.parse_timeout_ms`, and for incremental updates
+`database.drop_by_path_group_size` and `database.drop_by_path_timeout_ms`). After parsing finishes, it creates
+indexes, records the current git commit hash in `parse_history`, and resets `vim.g.hopcsharp_processing` to `false`.
+
+Progress is logged every 100 files.
 
 `incremental_parsing` is optional:
 
-- `false` or omitted: rebuilds the database from scratch
-- `true`: reindexes only files changed since the last parsed git commit, and falls back to a full scan when no parse
-  history exists yet
+- `false` or omitted: drops existing database tables and indexes, then rebuilds the database from scratch using all
+  `.cs` files found by `fd`
+- `true`: drops database entries for files changed since the last parsed git commit, reindexes changed non-deleted
+  files, and falls back to a full scan when no parse history exists yet
 
 Example:
 
@@ -118,6 +131,26 @@ Example:
 require('hopcsharp').init_database()
 require('hopcsharp').init_database(true)
 ```
+
+#### Running in headless mode
+
+Because `init_database` runs in the calling Neovim instance and blocks until completion (or timeout), run it in a
+separate headless Neovim process when doing an initial index of a large codebase, automating indexing from scripts/CI,
+or when you want to keep your interactive editor session responsive:
+
+```sh
+# Full rebuild
+nvim --headless -c "lua require('hopcsharp').init_database()" -c "qa"
+
+# Incremental update
+nvim --headless -c "lua require('hopcsharp').init_database(true)" -c "qa"
+```
+
+Run from the root of the C# project so `hopcsharp` resolves the matching database name for `getcwd()`. If you use
+custom `setup()` options (such as a non-default `database.folder_path` or `database.parse_timeout_ms`), include your
+`setup(...)` call before `init_database(...)` (or ensure your Neovim config loads it during headless startup). For
+quick incremental updates on a small set of changed files, calling `require('hopcsharp').init_database(true)` directly
+inside Neovim is usually fine.
 
 ### hop_to_definition
 

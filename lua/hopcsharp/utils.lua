@@ -79,6 +79,23 @@ M.__scheduled_iteration = function(entries, callback)
     iterate(1)
 end
 
+M.__scheduled_iteration_with_wait = function(entries, callback, timeout)
+    if not entries or #entries == 0 then
+        return
+    end
+
+    local finished = false
+    M.__scheduled_iteration(entries, function(counter, entry, _)
+        callback(counter, entry, entries)
+        if counter == #entries then
+            finished = true
+        end
+    end)
+    vim.wait(timeout, function()
+        return finished
+    end)
+end
+
 M.__escape_ansi = function(string)
     local result, _ = string
         :gsub('%^%[%[%?%d+%a', '') -- ^[[?131232h
@@ -89,6 +106,32 @@ M.__escape_ansi = function(string)
         :gsub('\27%[%a', '') -- \27[D
 
     return result
+end
+
+M.__group = function(entries, length)
+    if entries == nil or #entries == 0 then
+        return {}
+    end
+
+    -- default to one batch
+    if length <= 0 or length >= #entries then
+        return { entries }
+    end
+
+    -- do actual batching
+    local batches = {}
+    local j = 1
+
+    while j <= #entries do
+        local batch = {}
+        for _ = 1, length do
+            table.insert(batch, entries[j])
+            j = j + 1
+        end
+        table.insert(batches, batch)
+    end
+
+    return batches
 end
 
 return M

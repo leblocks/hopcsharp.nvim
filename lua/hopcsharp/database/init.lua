@@ -121,22 +121,27 @@ M.__drop_by_path = function(path)
     end
 
     local db = M.__get_db()
-    local file = db:select('files', { where = { path = path } })
+    local files = db:select('files', { where = { path = path } })
 
-    if type(file) ~= 'table' then
+    if type(files) ~= 'table' then
         return
     end
 
-    if #file == 0 then
+    if #files == 0 then
         return
     end
 
-    db:delete('files', { where = { id = file[1].id } })
-    db:delete('namespaces', { where = { path_id = file[1].id } })
-    db:delete('usings', { where = { path_id = file[1].id } })
-    db:delete('reference', { where = { path_id = file[1].id } })
-    db:delete('inheritance', { where = { path_id = file[1].id } })
-    db:delete('definitions', { where = { path_id = file[1].id } })
+    local ids = {}
+    for _, file in ipairs(files) do
+        table.insert(ids, file.id)
+    end
+
+    db:delete('files', { where = { id = ids } })
+    db:delete('namespaces', { where = { path_id = ids } })
+    db:delete('usings', { where = { path_id = ids } })
+    db:delete('reference', { where = { path_id = ids } })
+    db:delete('inheritance', { where = { path_id = ids } })
+    db:delete('definitions', { where = { path_id = ids } })
     db:eval('vacuum')
 end
 

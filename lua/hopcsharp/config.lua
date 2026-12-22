@@ -8,6 +8,9 @@ local M = {}
 ---@class HopcsharpDatabaseConfiguration
 ---@field folder_path string Directory path where the SQLite database file is stored (default: vim.fn.stdpath('state'))
 ---@field buffer_size number Number of entries to buffer before flushing to the database during init
+---@field parse_timeout_ms number Timeout in milliseconds for parsing files during init_database
+---@field drop_by_path_group_size number Number of changed file paths dropped per batch during incremental parsing
+---@field drop_by_path_timeout_ms number Timeout in ms for dropping changed entries during incremental parsing
 
 ---@class HopcsharpHopConfiguration
 ---@field jump_on_quickfix boolean If true, immediately jump to first quickfix entry when multiple results are found
@@ -29,6 +32,9 @@ local config = {
     database = {
         folder_path = vim.fn.stdpath('state'),
         buffer_size = 10000,
+        parse_timeout_ms = 600000,
+        drop_by_path_group_size = 100,
+        drop_by_path_timeout_ms = 10000,
     },
 }
 
@@ -55,6 +61,12 @@ M.__set_config = function(opts)
     end
     config.database.folder_path = M.__get_value(opts, { 'database', 'folder_path' }) or config.database.folder_path
     config.database.buffer_size = M.__get_value(opts, { 'database', 'buffer_size' }) or config.database.buffer_size
+    config.database.parse_timeout_ms = M.__get_value(opts, { 'database', 'parse_timeout_ms' })
+        or config.database.parse_timeout_ms
+    config.database.drop_by_path_group_size = M.__get_value(opts, { 'database', 'drop_by_path_group_size' })
+        or config.database.drop_by_path_group_size
+    config.database.drop_by_path_timeout_ms = M.__get_value(opts, { 'database', 'drop_by_path_timeout_ms' })
+        or config.database.drop_by_path_timeout_ms
 end
 
 M.__get_value = function(object, path)

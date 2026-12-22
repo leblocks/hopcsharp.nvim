@@ -1,6 +1,6 @@
 local utils = require('hopcsharp.utils')
 
-describe('utils', function()
+describe('hopcsharp.utils', function()
     it('__contains - happy path', function()
         local dummy = { 'banana', 'apple' }
         assert(utils.__contains(dummy, 'apple'))
@@ -172,5 +172,92 @@ describe('utils', function()
 
     it('__escape_ansi - does not escapes regular string', function()
         assert('test' == utils.__escape_ansi('test'))
+    end)
+
+    it('__group - empty or null entries', function()
+        assert(#utils.__group({}, 0) == 0)
+        assert(#utils.__group(nil, 0) == 0)
+    end)
+
+    it('__group - negative length', function()
+        local entries = { 1, 2, 3, 4, 5 }
+        local groups = utils.__group(entries, -1)
+        assert(#groups == 1)
+        assert(#groups[1] == #entries)
+    end)
+
+    it('__group - length is larger than entries size', function()
+        local entries = { 1, 2, 3, 4, 5 }
+        local groups = utils.__group(entries, 10000000000)
+        assert(#groups == 1)
+        assert(#groups[1] == #entries)
+    end)
+
+    it('__group - length is equal to entries size', function()
+        local entries = { 1, 2, 3, 4, 5 }
+        local groups = utils.__group(entries, #entries)
+        assert(#groups == 1)
+        assert(#groups[1] == #entries)
+    end)
+
+    it('__group - happy flow', function()
+        local entries = { 1, 2, 3, 4, 5 }
+        local groups = utils.__group(entries, 2)
+        assert(#groups[1] == 2)
+        assert(groups[1][1] == 1)
+        assert(groups[1][2] == 2)
+        assert(#groups[2] == 2)
+        assert(groups[2][1] == 3)
+        assert(groups[2][2] == 4)
+        assert(#groups[3] == 1)
+        assert(groups[3][1] == 5)
+    end)
+
+    it('__group - happy flow - length 1', function()
+        local entries = { 1, 2, 3, 4, 5 }
+        local groups = utils.__group(entries, 1)
+        assert(#groups == #entries)
+        assert(#groups[1] == 1)
+        assert(groups[1][1] == 1)
+        assert(#groups[2] == 1)
+        assert(groups[2][1] == 2)
+        assert(#groups[3] == 1)
+        assert(groups[3][1] == 3)
+        assert(#groups[4] == 1)
+        assert(groups[4][1] == 4)
+        assert(#groups[5] == 1)
+        assert(groups[5][1] == 5)
+    end)
+
+    it('__scheduled_iteration_with_wait - happy', function()
+        local entries = { 1, 2, 3, 4, 5 }
+        local counter_for_assertion = 1
+        utils.__scheduled_iteration_with_wait(entries, function(counter, item, items)
+            assert(entries[counter] == item)
+
+            for i = 1, #entries do
+                assert(entries[i] == items[i])
+            end
+
+            assert(counter == counter_for_assertion)
+            counter_for_assertion = counter_for_assertion + 1
+        end, 100000)
+    end)
+
+    it('__scheduled_iteration_with_wait - empty', function()
+        local entries = {}
+        local visited = false
+        utils.__scheduled_iteration_with_wait(entries, function(counter, item, items)
+            visited = true
+        end, 100000)
+        assert(not visited)
+    end)
+
+    it('__scheduled_iteration_with_wait - null', function()
+        local visited = false
+        utils.__scheduled_iteration_with_wait(nil, function(counter, item, items)
+            visited = true
+        end, 100000)
+        assert(not visited)
     end)
 end)

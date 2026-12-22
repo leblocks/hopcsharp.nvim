@@ -2,7 +2,7 @@ local config = require('hopcsharp.config')
 local debug = require('hopcsharp.debug')
 local utils = require('hopcsharp.debug.utils')
 
-describe('debug', function()
+describe('hopcsharp.debug', function()
     it('__log logs a message when debug = true', function()
         config.__set_config({ debug = true })
         local db = debug.__get_db()

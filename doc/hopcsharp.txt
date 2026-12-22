@@ -104,6 +104,19 @@ Parameters: ~
                         buffer_size = 10000,                -- (number, default: 10000) number of
                                                             -- entries to buffer before flushing to
                                                             -- the database during init
+
+                        parse_timeout_ms = 600000,          -- (number, default: 600000) timeout in
+                                                            -- milliseconds for parsing files during
+                                                            -- init_database
+
+                        drop_by_path_group_size = 100,      -- (number, default: 100) number of
+                                                            -- changed file paths dropped per batch
+                                                            -- during incremental parsing
+
+                        drop_by_path_timeout_ms = 10000,    -- (number, default: 10000) timeout in
+                                                            -- milliseconds for dropping changed
+                                                            -- entries by path during incremental
+                                                            -- parsing
                     },
                 }
 <
@@ -145,9 +158,13 @@ hopcsharp.init_database({incremental_parsing})
 Initializes (or updates) the database by parsing C# files in the current
 project.
 This function:
-- Runs in a separate headless Neovim instance to avoid blocking
-- Parses `.cs` files found by `fd`
-- Stores parsed symbols/references in SQLite
+- Runs synchronously in the current Neovim instance using scheduled iterations
+  with `vim.wait` (controlled by `database.parse_timeout_ms`,
+  `database.drop_by_path_group_size`, and `database.drop_by_path_timeout_ms`)
+- Sets |g:hopcsharp_processing| to `true` while running to block other calls
+- Parses `.cs` files found by `fd` (or changed files for incremental updates)
+- Stores parsed symbols/references in SQLite, creates indexes, and records the
+  current git commit hash in `parse_history`
 
 Parameters: ~
 
@@ -164,8 +181,21 @@ Example: >
     require('hopcsharp').init_database(true)
 <
 
+Running in headless mode: ~
+
+For initial indexing, large codebases, scripts/CI, or to avoid blocking your
+interactive session, run `init_database` from the project root in a headless
+Neovim instance: >
+    nvim --headless -c "lua require('hopcsharp').init_database()" -c "qa"
+    nvim --headless -c "lua require('hopcsharp').init_database(true)" -c "qa"
+<
+
+If you use custom `setup()` options (such as `database.folder_path` or
+`database.parse_timeout_ms`), call `setup(...)` before `init_database(...)`
+when your headless session does not already load them.
+
 Note: This operation can take several minutes for large codebases. Progress
-is displayed in the command line.
+is logged every 100 files.
 
 
 ------------------------------------------------------------------------------

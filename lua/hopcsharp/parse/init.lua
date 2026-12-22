@@ -48,6 +48,8 @@ M.__parse_tree = function(file_path, callback, writer)
     local _, id = db:insert('files', { path = vim.fs.normalize(file_path) })
 
     local file_content = file:read('*a')
+    file:close()
+
     local parser = vim.treesitter.get_string_parser(file_content, 'c_sharp', { error = false })
 
     if not parser then
@@ -63,8 +65,6 @@ M.__parse_tree = function(file_path, callback, writer)
             callback(tree, id, file_content, writer)
         end)
     end)
-
-    file:close()
 end
 
 M.__parse_file = function(file_path, writer)

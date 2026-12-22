@@ -1,6 +1,6 @@
 local config = require('hopcsharp.config')
 
-describe('config', function()
+describe('hopcsharp.config', function()
     it('__get_value empty', function()
         local result = config.__get_value({}, { 'a', 'b', 'c' })
         assert(result == nil)
@@ -31,6 +31,9 @@ describe('config', function()
         assert(default_config.database ~= nil)
         assert(default_config.database.buffer_size == 10000)
         assert(default_config.database.folder_path == vim.fn.stdpath('state'))
+        assert(default_config.database.parse_timeout_ms == 600000)
+        assert(default_config.database.drop_by_path_group_size == 100)
+        assert(default_config.database.drop_by_path_timeout_ms == 10000)
 
         assert(default_config.hop ~= nil)
         assert(default_config.hop.jump_on_quickfix == false)
@@ -48,6 +51,9 @@ describe('config', function()
         assert(actual_config.database ~= nil)
         assert(actual_config.database.buffer_size == 10000)
         assert(actual_config.database.folder_path == vim.fn.stdpath('state'))
+        assert(actual_config.database.parse_timeout_ms == 600000)
+        assert(actual_config.database.drop_by_path_group_size == 100)
+        assert(actual_config.database.drop_by_path_timeout_ms == 10000)
 
         assert(actual_config.hop ~= nil)
         assert(actual_config.hop.jump_on_quickfix == false)
@@ -67,6 +73,9 @@ describe('config', function()
             database = {
                 buffer_size = 142,
                 folder_path = 'nowhereland',
+                parse_timeout_ms = 12345,
+                drop_by_path_group_size = 50,
+                drop_by_path_timeout_ms = 5000,
             },
         })
 
@@ -77,6 +86,9 @@ describe('config', function()
         assert(actual_config.database ~= nil)
         assert(actual_config.database.buffer_size == 142)
         assert(actual_config.database.folder_path == 'nowhereland')
+        assert(actual_config.database.parse_timeout_ms == 12345)
+        assert(actual_config.database.drop_by_path_group_size == 50)
+        assert(actual_config.database.drop_by_path_timeout_ms == 5000)
 
         assert(actual_config.hop ~= nil)
         assert(actual_config.hop.jump_on_quickfix == true)
