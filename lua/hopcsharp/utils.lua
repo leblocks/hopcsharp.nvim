@@ -80,7 +80,6 @@ M.__scheduled_iteration = function(entries, callback)
 end
 
 M.__scheduled_iteration_with_wait = function(entries, callback, timeout)
-
     if not entries or #entries == 0 then
         return
     end
