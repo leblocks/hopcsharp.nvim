@@ -1,7 +1,6 @@
 -- parse repo and populate database
 
 local utils = require('hopcsharp.utils')
-local debug = require('hopcsharp.debug')
 local parse = require('hopcsharp.parse')
 local parse_utils = require('hopcsharp.parse.utils')
 local config = require('hopcsharp.config')
