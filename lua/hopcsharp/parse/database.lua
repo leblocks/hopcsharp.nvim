@@ -29,17 +29,17 @@ M.__init_database = function(incremental_parsing)
         local groups = utils.__group(changed_files, drop_by_path_group_size)
 
         utils.__scheduled_iteration_with_wait(groups, function(_, group, _)
-            debug.__log_debug('dropping batch of ' .. #group)
+            utils.__log('dropping batch of ' .. #group)
             database.__drop_by_path(group)
         end, drop_by_path_timeout_ms)
 
         -- 'd' filter out files that were deleted
         -- so we won't try to reparse those
         files = parse.__get_changed_source_files('d')
-        debug.__log_debug('incremental parsing found ' .. #files .. ' files to process')
+        utils.__log('incremental parsing found ' .. #files .. ' files to process')
     else
         files = parse.__get_source_files()
-        debug.__log_debug('full parsing found ' .. #files .. ' files to process')
+        utils.__log('full parsing found ' .. #files .. ' files to process')
         database.__drop_db()
     end
 
