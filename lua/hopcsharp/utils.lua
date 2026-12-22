@@ -79,6 +79,20 @@ M.__scheduled_iteration = function(entries, callback)
     iterate(1)
 end
 
+-- TODO tests
+M.__scheduled_iteration_with_wait = function(entries, callback, timeout)
+    local finished = false
+    M.__scheduled_iteration(entries, function(counter, entry, _)
+        callback(counter, entry, entries)
+        if counter == #entries then
+            finished = true
+        end
+    end)
+    vim.wait(timeout, function()
+        return finished
+    end)
+end
+
 M.__escape_ansi = function(string)
     local result, _ = string
         :gsub('%^%[%[%?%d+%a', '') -- ^[[?131232h

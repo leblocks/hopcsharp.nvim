@@ -16,7 +16,7 @@ end
 
 M.init_database = function(incremental_parsing)
     utils.__block_on_processing(function()
-        parse.__init_database_async(incremental_parsing)
+        parse.__init_database(incremental_parsing)
     end)
 end
 

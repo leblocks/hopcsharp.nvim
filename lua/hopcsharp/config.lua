@@ -29,6 +29,12 @@ local config = {
     database = {
         folder_path = vim.fn.stdpath('state'),
         buffer_size = 10000,
+        -- AGENT TODO update documentaion to include it
+        parse_timeout_ms = 600000,
+        -- AGENT TODO update documentaion to include it
+        drop_by_path_group_size = 100,
+        -- AGENT TODO update documentaion to include it
+        drop_by_path_timeout_ms = 10000,
     },
 }
 
