@@ -243,4 +243,21 @@ describe('hopcsharp.utils', function()
             counter_for_assertion = counter_for_assertion + 1
         end, 100000)
     end)
+
+    it('__scheduled_iteration_with_wait - empty', function()
+        local entries = {}
+        local visited = false
+        utils.__scheduled_iteration_with_wait(entries, function(counter, item, items)
+            visited = true
+        end, 100000)
+        assert(not visited)
+    end)
+
+    it('__scheduled_iteration_with_wait - null', function()
+        local visited = false
+        utils.__scheduled_iteration_with_wait(nil, function(counter, item, items)
+            visited = true
+        end, 100000)
+        assert(not visited)
+    end)
 end)

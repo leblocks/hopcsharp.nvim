@@ -79,8 +79,12 @@ M.__scheduled_iteration = function(entries, callback)
     iterate(1)
 end
 
--- TODO tests
 M.__scheduled_iteration_with_wait = function(entries, callback, timeout)
+
+    if not entries or #entries == 0 then
+        return
+    end
+
     local finished = false
     M.__scheduled_iteration(entries, function(counter, entry, _)
         callback(counter, entry, entries)
