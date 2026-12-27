@@ -51,4 +51,29 @@ M.get_db = function()
     end)
 end
 
+--- AGENT TODO docs
+---Picker functions backed by the treetags index.
+---@class HopcsharpPickers
+---@field hopcsharp_all_definitions fun(): nil AGENT TODO
+---@field hopcsharp_all_definitions_live fun(): nil AGENT TODO
+---@field hopcsharp_all_files fun(): nil AGENT TODO
+---@field hopcsharp_all_files_live fun(): nil AGENT TODO
+---@field hopcsharp_goto_reference fun(): nil AGENT TODO
+---@field hopcsharp_goto_definition fun(): nil AGENT TODO
+---@field hopcsharp_goto_implementation fun(): nil AGENT TODO
+
+--- AGENT TODO documentation
+---Return the requested optional picker integration.
+---@param picker_type '"fzf"'|'"telescope"'
+---@return HopcsharpPickers
+M.get_pickers = function(picker_type)
+    if picker_type == 'fzf' then
+        return require('hopcsharp.integration.fzf')
+    elseif picker_type == 'telescope' then
+        return require('hopcsharp.integration.telescope')
+    else
+        error(string.format("unknown hopcsharp picker '%s'; expected 'fzf' or 'telescope'", tostring(picker_type)))
+    end
+end
+
 return M
