@@ -315,4 +315,15 @@ M.get_reference_by_name_and_type = function(name, type)
     return string.format(query, name, name .. '<*>', type)
 end
 
+M.get_indexed_files_by_name_glob = function(name)
+    local query = [[
+        SELECT f.id, f.path
+        FROM files f
+        WHERE f.path GLOB '*%s*'
+        ORDER BY f.path ASC
+    ]]
+
+    return string.format(query, name)
+end
+
 return M

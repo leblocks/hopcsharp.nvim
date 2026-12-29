@@ -1,5 +1,6 @@
 # hopcsharp.nvim
 
+
 Cached treesitter navigation on a big projects, an attempt to make navigation in large c# projects better
 
 ## Description
@@ -195,6 +196,8 @@ require('hopcsharp').get_db()
 
 Returns opened _[sqlite_db](https://github.com/kkharji/sqlite.lua/blob/50092d60feb242602d7578398c6eb53b4a8ffe7b/doc/sqlite.txt#L76)_ object, you can create custom flows querying it with SQL queries from lua. See `:h hopcsharp.get_db` for more details.
 
+AGENT TODO mention that hopcsharp.pickers module will be depricated
+AGENT TODO provide documentation for get_pickers method and supported telescope and fzf pickers
 ## FZF Pickers
 
 hopcsharp ships with built-in [fzf-lua](https://github.com/ibhagwan/fzf-lua) pickers for browsing definitions and source files. Requires the `fzf-lua` plugin to be installed.
