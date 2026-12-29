@@ -30,13 +30,32 @@ local format_reference_entry = function(i, entry)
     return string.format('%-50s %-20s %-30s [%s]', entry.name, type_name, entry.namespace, i)
 end
 
+local function format_file_entry(_, entry)
+    return entry.path
+end
+
+local function parse_file_entry(entry)
+    return entry, 1, 1, '', entry
+end
 
 -- TODO
 return {
     hopcsharp_all_definitions      = function() end,
     hopcsharp_all_definitions_live = function() end,
-    hopcsharp_all_files            = function() end,
-    hopcsharp_all_files_live       = function() end,
+
+    hopcsharp_all_files            = FzfLuaPickerBuilder:new()
+        :with_items_provider(utils.__get_all_indexed_files)
+        :with_entry_parser(parse_file_entry)
+        :with_formatter(format_file_entry)
+        :with_prompt('Files > ')
+        :build(),
+
+    hopcsharp_all_files_live       = FzfLuaPickerBuilder:new()
+        :with_items_provider(utils.__get_indexed_files_by_name_glob)
+        :with_entry_parser(parse_file_entry)
+        :with_formatter(format_file_entry)
+        :with_prompt('Treefiles live > ')
+        :build_toggleable_live(),
 
     hopcsharp_goto_reference       = function()
         local cword = vim.fn.expand('<cword>')
