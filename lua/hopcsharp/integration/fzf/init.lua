@@ -20,10 +20,16 @@ local function parse_entry(entry, items)
     return item.path, item.row + 1, item.column + 1, item.type, item.namespace
 end
 
-local format_entry = function(i, entry)
+local format_definition_entry = function(i, entry)
     local type_name = db_utils.get_type_name(entry.type)
     return string.format('%-50s %-20s %-30s [%s]', entry.name, type_name, entry.namespace, i)
 end
+
+local format_reference_entry = function(i, entry)
+    local type_name = db_utils.get_reference_type_name(entry.type)
+    return string.format('%-50s %-20s %-30s [%s]', entry.name, type_name, entry.namespace, i)
+end
+
 
 -- TODO
 return {
@@ -38,7 +44,7 @@ return {
         local picker = FzfLuaPickerBuilder:new()
             :with_items_provider(function() return references end)
             :with_entry_parser(parse_entry)
-            :with_formatter(format_entry)
+            :with_formatter(format_reference_entry)
             :with_prompt(string.format('References (%s) > ', cword))
             :build()
         picker()
@@ -50,7 +56,7 @@ return {
         local picker = FzfLuaPickerBuilder:new()
             :with_items_provider(function() return definitions end)
             :with_entry_parser(parse_entry)
-            :with_formatter(format_entry)
+            :with_formatter(format_definition_entry)
             :with_prompt(string.format('Definitions (%s) > ', cword))
             :build()
         picker()
@@ -62,7 +68,7 @@ return {
         local picker = FzfLuaPickerBuilder:new()
             :with_items_provider(function() return implementations end)
             :with_entry_parser(parse_entry)
-            :with_formatter(format_entry)
+            :with_formatter(format_definition_entry)
             :with_prompt(string.format('Implementations (%s) > ', cword))
             :build()
         picker()
